@@ -1,0 +1,1968 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gozos de la Novena de Aguinaldos</title>
+    <!-- Contenedor para incrustar el audio en Data URI al exportar el HTML autocontenido -->
+    <script id="embedded-audio-data" type="text/plain"></script>
+    <style>
+      /* =========================================================
+           PALETA NAVIDENA ELEGANTE Y CALIDA
+           ========================================================= */
+      :root {
+        --pine-deep: #061812;
+        --pine-mid: #0d2b20;
+        --crimson-deep: #8f1822;
+        --crimson-bright: #b2202d;
+        --gold-warm: #f3c669;
+        --gold-soft: rgba(243, 198, 105, 0.22);
+        --cream-white: #fbf8f1;
+        --text-muted: #c8cfc9;
+        --glass-bg: rgba(11, 28, 22, 0.74);
+        --glass-border: rgba(243, 198, 105, 0.28);
+        --glass-shadow: 0 24px 58px rgba(0, 0, 0, 0.58);
+        --radius-xl: 28px;
+        --radius-lg: 18px;
+        --radius-md: 14px;
+        --radius-pill: 999px;
+        --font-main:
+          "Montserrat", "Nunito", system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, sans-serif;
+      }
+
+      /* =========================================================
+           BASE Y DISEÑO RESPONSIVO
+           ========================================================= */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        min-height: 100%;
+        font-family: var(--font-main);
+        color: var(--cream-white);
+        background: radial-gradient(
+          circle at 18% 12%,
+          var(--pine-mid) 0%,
+          var(--pine-deep) 52%,
+          #1d090e 100%
+        );
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 66px 16px 26px;
+        position: relative;
+      }
+
+      /* =========================================================
+           CANVAS DE NIEVE Y DESTELLOS DORADOS
+           ========================================================= */
+      #snowCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* =========================================================
+           GUIRNALDA SUPERIOR DE LUCES NAVIDENAS
+           ========================================================= */
+      .garland-wrapper {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 60px;
+        pointer-events: none;
+        z-index: 2;
+        overflow: hidden;
+      }
+
+      .garland-svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .garland-wire {
+        fill: none;
+        stroke: rgba(243, 198, 105, 0.3);
+        stroke-width: 1.8;
+        stroke-linecap: round;
+      }
+
+      .bulb {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: twinkle 3.1s ease-in-out infinite;
+        transition:
+          filter 0.35s ease,
+          opacity 0.35s ease;
+      }
+
+      .bulb-gold {
+        fill: #f3c669;
+        filter: drop-shadow(0 0 6px rgba(243, 198, 105, 0.75));
+      }
+
+      .bulb-cream {
+        fill: #fff1cc;
+        filter: drop-shadow(0 0 6px rgba(255, 241, 204, 0.72));
+      }
+
+      .bulb-crimson {
+        fill: #d93845;
+        filter: drop-shadow(0 0 6px rgba(217, 56, 69, 0.78));
+      }
+
+      .bulb:nth-child(2n) {
+        animation-delay: 0.65s;
+      }
+      .bulb:nth-child(3n) {
+        animation-delay: 1.3s;
+      }
+      .bulb:nth-child(4n) {
+        animation-delay: 1.95s;
+      }
+
+      body.is-playing .bulb {
+        animation-duration: 1.6s;
+      }
+
+      body.is-playing .bulb-gold,
+      body.is-playing .bulb-cream {
+        filter: drop-shadow(0 0 12px rgba(243, 198, 105, 0.98));
+      }
+
+      body.is-playing .bulb-crimson {
+        filter: drop-shadow(0 0 11px rgba(235, 72, 85, 0.95));
+      }
+
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.56;
+          transform: scale(0.94);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.13);
+        }
+      }
+
+      /* =========================================================
+           TARJETA PRINCIPAL DEL REPRODUCTOR
+           ========================================================= */
+      .player-card {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        max-width: 470px;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-xl);
+        box-shadow:
+          var(--glass-shadow),
+          inset 0 1px 0 rgba(251, 248, 241, 0.09);
+        padding: 24px 22px 20px;
+        transition:
+          border-color 0.35s ease,
+          box-shadow 0.35s ease;
+      }
+
+      body.is-playing .player-card {
+        border-color: rgba(243, 198, 105, 0.52);
+        box-shadow:
+          0 26px 64px rgba(0, 0, 0, 0.65),
+          0 0 36px rgba(243, 198, 105, 0.14),
+          inset 0 1px 0 rgba(251, 248, 241, 0.14);
+      }
+
+      .player-card.hidden {
+        display: none;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: var(--radius-pill);
+        background: rgba(143, 24, 34, 0.34);
+        border: 1px solid rgba(243, 198, 105, 0.3);
+        color: var(--gold-warm);
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .btn-close {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(251, 248, 241, 0.06);
+        border: 1px solid rgba(251, 248, 241, 0.14);
+        color: var(--text-muted);
+        padding: 7px 12px;
+        border-radius: var(--radius-pill);
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn-close:hover,
+      .btn-close:focus-visible {
+        background: rgba(143, 24, 34, 0.78);
+        border-color: rgba(243, 198, 105, 0.48);
+        color: var(--cream-white);
+        outline: none;
+      }
+
+      /* =========================================================
+           ENCABEZADO CON ESTRELLA DE BELEN Y VISUALIZADOR
+           ========================================================= */
+      .centerpiece {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 16px;
+      }
+
+      .star-halo {
+        position: relative;
+        width: 88px;
+        height: 88px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+      }
+
+      .star-halo::before {
+        content: "";
+        position: absolute;
+        inset: 4px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(243, 198, 105, 0.34) 0%,
+          rgba(243, 198, 105, 0) 72%
+        );
+      }
+
+      body.is-playing .star-halo::before {
+        animation: haloPulse 1.8s ease-in-out infinite;
+      }
+
+      @keyframes haloPulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.75;
+        }
+        50% {
+          transform: scale(1.25);
+          opacity: 1;
+        }
+      }
+
+      .bethlehem-star {
+        width: 64px;
+        height: 64px;
+        position: relative;
+        z-index: 1;
+        filter: drop-shadow(0 0 12px rgba(243, 198, 105, 0.58));
+      }
+
+      body.is-playing .bethlehem-star {
+        animation: starHeartbeat 2.4s ease-in-out infinite;
+      }
+
+      @keyframes starHeartbeat {
+        0%,
+        100% {
+          transform: scale(1) rotate(0deg);
+        }
+        50% {
+          transform: scale(1.07) rotate(3deg);
+        }
+      }
+
+      .title {
+        font-size: 1.48rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        color: var(--cream-white);
+        margin-bottom: 4px;
+      }
+
+      .subtitle {
+        font-size: 0.88rem;
+        color: var(--gold-warm);
+        font-weight: 500;
+        margin-bottom: 12px;
+      }
+
+      /* Indicador visual de ondas / latido navideno */
+      .visualizer {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 5px;
+        height: 22px;
+      }
+
+      .vis-bar {
+        width: 4px;
+        height: 5px;
+        border-radius: 99px;
+        background: linear-gradient(
+          180deg,
+          var(--gold-warm),
+          var(--crimson-bright)
+        );
+        opacity: 0.38;
+        transition:
+          height 0.25s ease,
+          opacity 0.25s ease;
+      }
+
+      body.is-playing .vis-bar {
+        opacity: 1;
+        animation: eqWave 0.9s ease-in-out infinite;
+      }
+
+      body.is-playing .vis-bar:nth-child(1) {
+        animation-delay: 0.05s;
+      }
+      body.is-playing .vis-bar:nth-child(2) {
+        animation-delay: 0.22s;
+      }
+      body.is-playing .vis-bar:nth-child(3) {
+        animation-delay: 0.11s;
+      }
+      body.is-playing .vis-bar:nth-child(4) {
+        animation-delay: 0.34s;
+      }
+      body.is-playing .vis-bar:nth-child(5) {
+        animation-delay: 0.16s;
+      }
+      body.is-playing .vis-bar:nth-child(6) {
+        animation-delay: 0.28s;
+      }
+      body.is-playing .vis-bar:nth-child(7) {
+        animation-delay: 0.08s;
+      }
+
+      @keyframes eqWave {
+        0%,
+        100% {
+          height: 5px;
+        }
+        50% {
+          height: 22px;
+        }
+      }
+
+      /* =========================================================
+           AVISO COMPACTO DE AUDIO NO ENCONTRADO
+           ========================================================= */
+      .notice-banner {
+        display: none;
+        align-items: flex-start;
+        gap: 9px;
+        background: rgba(143, 24, 34, 0.32);
+        border: 1px solid rgba(243, 198, 105, 0.4);
+        border-radius: var(--radius-md);
+        padding: 10px 12px;
+        margin-bottom: 14px;
+        font-size: 0.78rem;
+        line-height: 1.45;
+        color: var(--cream-white);
+      }
+
+      .notice-banner.visible {
+        display: flex;
+      }
+
+      .notice-icon {
+        width: 18px;
+        height: 18px;
+        color: var(--gold-warm);
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      /* =========================================================
+           BARRA DE PROGRESO INTERACTIVA (SCRUBBING)
+           ========================================================= */
+      .progress-section {
+        margin-bottom: 16px;
+      }
+
+      .progress-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 8px;
+        border-radius: var(--radius-pill);
+        background: rgba(251, 248, 241, 0.16);
+        outline: none;
+        cursor: pointer;
+        margin-bottom: 8px;
+      }
+
+      .progress-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--gold-warm);
+        border: 3px solid var(--pine-deep);
+        box-shadow: 0 0 10px rgba(243, 198, 105, 0.75);
+        cursor: pointer;
+        transition: transform 0.15s ease;
+      }
+
+      .progress-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.16);
+      }
+
+      .progress-slider::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--gold-warm);
+        border: 3px solid var(--pine-deep);
+        box-shadow: 0 0 10px rgba(243, 198, 105, 0.75);
+        cursor: pointer;
+      }
+
+      .time-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.79rem;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .state-label {
+        text-align: center;
+        color: var(--cream-white);
+        font-weight: 500;
+        font-size: 0.78rem;
+      }
+
+      /* =========================================================
+           CONTROLES OBLIGATORIOS
+           ========================================================= */
+      .controls-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .ctrl-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 12px 8px;
+        border-radius: var(--radius-lg);
+        border: 1px solid rgba(251, 248, 241, 0.14);
+        background: rgba(251, 248, 241, 0.06);
+        color: var(--cream-white);
+        font-family: inherit;
+        font-size: 0.76rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          background 0.2s ease,
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .ctrl-btn:hover,
+      .ctrl-btn:focus-visible {
+        background: rgba(251, 248, 241, 0.12);
+        border-color: rgba(243, 198, 105, 0.5);
+        transform: translateY(-2px);
+        outline: none;
+      }
+
+      .ctrl-btn:active {
+        transform: translateY(0) scale(0.97);
+      }
+
+      .ctrl-btn.primary {
+        background: linear-gradient(
+          135deg,
+          var(--crimson-bright),
+          var(--crimson-deep)
+        );
+        border-color: rgba(243, 198, 105, 0.45);
+        box-shadow: 0 8px 20px rgba(143, 24, 34, 0.45);
+      }
+
+      .ctrl-btn.primary:hover {
+        background: linear-gradient(135deg, #c42735, #9b1a25);
+        box-shadow: 0 10px 24px rgba(143, 24, 34, 0.62);
+      }
+
+      .ctrl-btn.is-active {
+        border-color: var(--gold-warm);
+        background: rgba(243, 198, 105, 0.18);
+        color: var(--gold-warm);
+      }
+
+      .ctrl-btn.is-muted {
+        border-color: rgba(217, 56, 69, 0.78);
+        background: rgba(143, 24, 34, 0.38);
+        color: #ffc2c7;
+      }
+
+      .ctrl-icon {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+      }
+
+      /* =========================================================
+           PANEL INFERIOR: CONTADOR, CARGA Y EXPORTACION
+           ========================================================= */
+      .info-panel {
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(251, 248, 241, 0.09);
+        border-radius: var(--radius-md);
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .counter-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.84rem;
+      }
+
+      .counter-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--text-muted);
+      }
+
+      .counter-value {
+        color: var(--gold-warm);
+        font-weight: 800;
+        font-size: 0.96rem;
+        margin-left: 3px;
+      }
+
+      .divider {
+        height: 1px;
+        background: rgba(251, 248, 241, 0.08);
+        width: 100%;
+      }
+
+      .file-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .file-status {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 0.77rem;
+        color: var(--text-muted);
+        min-width: 0;
+        flex: 1 1 160px;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--gold-warm);
+        flex-shrink: 0;
+      }
+
+      .status-dot.ready {
+        background: #4ade80;
+        box-shadow: 0 0 8px rgba(74, 222, 128, 0.72);
+      }
+
+      .status-dot.warning {
+        background: #f59e0b;
+        box-shadow: 0 0 8px rgba(245, 158, 11, 0.72);
+      }
+
+      .file-name {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .actions-inline {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+
+      .btn-mini {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: rgba(251, 248, 241, 0.07);
+        border: 1px solid rgba(251, 248, 241, 0.14);
+        color: var(--cream-white);
+        padding: 6px 11px;
+        border-radius: var(--radius-pill);
+        font-family: inherit;
+        font-size: 0.74rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn-mini:hover,
+      .btn-mini:focus-visible {
+        border-color: rgba(243, 198, 105, 0.55);
+        background: rgba(243, 198, 105, 0.16);
+        color: var(--gold-warm);
+        outline: none;
+      }
+
+      .btn-save-html {
+        display: none;
+        border-color: rgba(243, 198, 105, 0.48);
+        background: rgba(243, 198, 105, 0.15);
+        color: var(--gold-warm);
+      }
+
+      .btn-save-html.visible {
+        display: inline-flex;
+      }
+
+      .file-input-hidden {
+        display: none;
+      }
+
+      /* =========================================================
+           ATAJOS DE TECLADO
+           ========================================================= */
+      .shortcuts-hint {
+        margin-top: 14px;
+        text-align: center;
+        font-size: 0.72rem;
+        color: rgba(200, 207, 201, 0.76);
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+      }
+
+      .kbd {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 5px;
+        background: rgba(251, 248, 241, 0.08);
+        border: 1px solid rgba(251, 248, 241, 0.16);
+        color: var(--gold-warm);
+        font-weight: 700;
+        font-size: 0.69rem;
+        margin-right: 3px;
+      }
+
+      /* =========================================================
+           TARJETA DE DESPEDIDA AL CERRAR
+           ========================================================= */
+      .closed-screen {
+        position: relative;
+        z-index: 4;
+        width: 100%;
+        max-width: 420px;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--glass-shadow);
+        padding: 36px 26px;
+        text-align: center;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .closed-screen.visible {
+        display: flex;
+      }
+
+      .closed-title {
+        font-size: 1.48rem;
+        font-weight: 800;
+        color: var(--gold-warm);
+      }
+
+      .closed-desc {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        line-height: 1.5;
+        margin-bottom: 6px;
+      }
+
+      .btn-reopen {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 22px;
+        border-radius: var(--radius-pill);
+        border: 1px solid rgba(243, 198, 105, 0.5);
+        background: linear-gradient(
+          135deg,
+          var(--crimson-bright),
+          var(--crimson-deep)
+        );
+        color: var(--cream-white);
+        font-family: inherit;
+        font-size: 0.88rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 22px rgba(143, 24, 34, 0.45);
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .btn-reopen:hover,
+      .btn-reopen:focus-visible {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 26px rgba(143, 24, 34, 0.62);
+        outline: none;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 440px) {
+        body {
+          padding: 58px 12px 20px;
+        }
+
+        .player-card {
+          padding: 20px 16px 18px;
+          border-radius: 24px;
+        }
+
+        .controls-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 10px;
+        }
+
+        .title {
+          font-size: 1.32rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Lienzo ligero para copos de nieve, destellos dorados y rafagas festivas -->
+    <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+    <!-- Guirnalda superior de luces navidenas -->
+    <div class="garland-wrapper" aria-hidden="true">
+      <svg class="garland-svg" viewBox="0 0 1200 60" preserveAspectRatio="none">
+        <path
+          class="garland-wire"
+          d="M0,10 Q150,40 300,14 T600,14 T900,14 T1200,10"
+        />
+        <circle class="bulb bulb-gold" cx="75" cy="23" r="5" />
+        <circle class="bulb bulb-crimson" cx="150" cy="27" r="5" />
+        <circle class="bulb bulb-cream" cx="225" cy="22" r="5" />
+        <circle class="bulb bulb-gold" cx="300" cy="15" r="5" />
+        <circle class="bulb bulb-crimson" cx="375" cy="23" r="5" />
+        <circle class="bulb bulb-cream" cx="450" cy="27" r="5" />
+        <circle class="bulb bulb-gold" cx="525" cy="22" r="5" />
+        <circle class="bulb bulb-crimson" cx="600" cy="15" r="5" />
+        <circle class="bulb bulb-cream" cx="675" cy="23" r="5" />
+        <circle class="bulb bulb-gold" cx="750" cy="27" r="5" />
+        <circle class="bulb bulb-crimson" cx="825" cy="22" r="5" />
+        <circle class="bulb bulb-cream" cx="900" cy="15" r="5" />
+        <circle class="bulb bulb-gold" cx="975" cy="23" r="5" />
+        <circle class="bulb bulb-crimson" cx="1050" cy="27" r="5" />
+        <circle class="bulb bulb-cream" cx="1125" cy="21" r="5" />
+      </svg>
+    </div>
+
+    <!-- Elemento de audio HTML5 -->
+    <audio id="novenaAudio" preload="auto"></audio>
+
+    <!-- Tarjeta principal del reproductor -->
+    <main
+      id="playerCard"
+      class="player-card"
+      role="region"
+      aria-label="Reproductor de Gozos de la Novena de Aguinaldos"
+    >
+      <header class="card-header">
+        <div class="badge">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span>Novena de Aguinaldos</span>
+        </div>
+
+        <button
+          id="btnClose"
+          class="btn-close"
+          type="button"
+          title="Cerrar reproductor (Esc)"
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          <span>Cerrar</span>
+        </button>
+      </header>
+
+      <!-- Estrella de Belen y encabezado -->
+      <section class="centerpiece">
+        <div class="star-halo" aria-hidden="true">
+          <svg class="bethlehem-star" viewBox="0 0 100 100" fill="none">
+            <defs>
+              <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff6d6" />
+                <stop offset="55%" stop-color="#f3c669" />
+                <stop offset="100%" stop-color="#c48524" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M50 22 L56 44 L78 50 L56 56 L50 78 L44 56 L22 50 L44 44 Z"
+              fill="rgba(243, 198, 105, 0.35)"
+              transform="rotate(45 50 50)"
+            />
+            <path
+              d="M50 4 C52 28, 56 44, 96 50 C56 56, 52 72, 50 96 C48 72, 44 56, 4 50 C44 44, 48 28, 50 4 Z"
+              fill="url(#starGrad)"
+            />
+            <circle cx="50" cy="50" r="6" fill="#fbf8f1" opacity="0.9" />
+          </svg>
+        </div>
+
+        <h1 class="title">Coro de los Gozos</h1>
+        <p class="subtitle">Ven a nuestras almas, no tardes tanto</p>
+
+        <div class="visualizer" aria-hidden="true">
+          <span class="vis-bar"></span>
+          <span class="vis-bar"></span>
+          <span class="vis-bar"></span>
+          <span class="vis-bar"></span>
+          <span class="vis-bar"></span>
+          <span class="vis-bar"></span>
+          <span class="vis-bar"></span>
+        </div>
+      </section>
+
+      <!-- Aviso compacto si no se encuentra video_1.mpeg en local -->
+      <div
+        id="missingAudioNotice"
+        class="notice-banner"
+        role="status"
+        aria-live="polite"
+      >
+        <svg
+          class="notice-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span
+          >Coloca <strong>video_1.mpeg</strong> en la misma carpeta que este
+          archivo HTML o seleccionalo una sola vez con
+          <strong>Cargar audio</strong> para guardarlo por defecto.</span
+        >
+      </div>
+
+      <!-- Barra de progreso interactiva -->
+      <section class="progress-section" aria-label="Progreso de reproduccion">
+        <input
+          id="progressBar"
+          class="progress-slider"
+          type="range"
+          min="0"
+          max="100"
+          step="0.1"
+          value="0"
+          aria-label="Posicion del audio"
+        />
+        <div class="time-row">
+          <span id="currentTimeLabel">00:00</span>
+          <span id="playbackStateLabel" class="state-label"
+            >Listo para reproducir</span
+          >
+          <span id="durationLabel">00:00</span>
+        </div>
+      </section>
+
+      <!-- Controles principales -->
+      <section class="controls-grid" aria-label="Controles de reproduccion">
+        <button
+          id="btnPlay"
+          class="ctrl-btn primary"
+          type="button"
+          title="Reproducir (Espacio)"
+        >
+          <svg
+            class="ctrl-icon"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d="M8.25 5.45c0-1.18 1.29-1.91 2.3-1.3l9.42 5.55c1 .59 1 2.01 0 2.6l-9.42 5.55c-1.01.6-2.3-.12-2.3-1.3V5.45z"
+            />
+          </svg>
+          <span>Play</span>
+        </button>
+
+        <button
+          id="btnPause"
+          class="ctrl-btn"
+          type="button"
+          title="Pausar (Espacio)"
+        >
+          <svg
+            class="ctrl-icon"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <rect x="6" y="4.5" width="4.5" height="15" rx="2" />
+            <rect x="13.5" y="4.5" width="4.5" height="15" rx="2" />
+          </svg>
+          <span>Pausa</span>
+        </button>
+
+        <button
+          id="btnRestart"
+          class="ctrl-btn"
+          type="button"
+          title="Volver al inicio (R)"
+        >
+          <svg
+            class="ctrl-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>Inicio</span>
+        </button>
+
+        <button
+          id="btnMute"
+          class="ctrl-btn"
+          type="button"
+          title="Silenciar o activar sonido (M)"
+        >
+          <svg
+            id="iconSoundOn"
+            class="ctrl-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M11 5L6 9H3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3l5 4V5z" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg
+            id="iconSoundOff"
+            class="ctrl-icon"
+            style="display: none"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M11 5L6 9H3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3l5 4V5z" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+          <span id="muteLabel">Silenciar</span>
+        </button>
+      </section>
+
+      <!-- Panel inferior: Contador, carga de audio y exportacion de HTML -->
+      <section class="info-panel">
+        <div class="counter-row">
+          <div class="counter-label">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
+            </svg>
+            <span
+              >Gozos cantados:<strong id="gozosCount" class="counter-value"
+                >0</strong
+              ></span
+            >
+          </div>
+          <button
+            id="btnResetCounter"
+            class="btn-mini"
+            type="button"
+            title="Reiniciar contador de gozos"
+          >
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="1 4 1 10 7 10" />
+              <path d="M3.51 15a9 9 0 1 0 .49-9.36L1 10" />
+            </svg>
+            <span>Reiniciar</span>
+          </button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="file-row">
+          <div class="file-status" title="Estado del audio">
+            <span id="statusDot" class="status-dot"></span>
+            <span id="fileStatusText" class="file-name"
+              >Cargando audio por defecto...</span
+            >
+          </div>
+
+          <div class="actions-inline">
+            <label
+              for="audioFileInput"
+              class="btn-mini"
+              style="cursor: pointer"
+              title="Seleccionar archivo de audio local"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>Cargar audio</span>
+            </label>
+            <input
+              id="audioFileInput"
+              class="file-input-hidden"
+              type="file"
+              accept="audio/*,.mpeg,.mp3,.wav,.ogg,.m4a"
+            />
+
+            <button
+              id="btnSaveHtml"
+              class="btn-mini btn-save-html"
+              type="button"
+              title="Descargar HTML con el audio incrustado por defecto"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Guardar HTML con audio</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Atajos de teclado -->
+      <footer class="shortcuts-hint" aria-label="Atajos de teclado">
+        <span><span class="kbd">Espacio</span>Play / Pausa</span>
+        <span><span class="kbd">R</span>Inicio</span>
+        <span><span class="kbd">M</span>Silenciar</span>
+        <span><span class="kbd">Esc</span>Cerrar</span>
+      </footer>
+    </main>
+
+    <!-- Tarjeta de despedida al cerrar -->
+    <section
+      id="closedScreen"
+      class="closed-screen"
+      role="dialog"
+      aria-label="Reproductor cerrado"
+    >
+      <svg
+        width="56"
+        height="56"
+        viewBox="0 0 100 100"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M50 8 C52 30, 56 44, 92 50 C56 56, 52 70, 50 92 C48 70, 44 56, 8 50 C44 44, 48 30, 50 8 Z"
+          fill="#f3c669"
+        />
+      </svg>
+      <h2 class="closed-title">Feliz Navidad</h2>
+      <p class="closed-desc">
+        El reproductor se ha cerrado y el audio volvio al inicio. Puedes
+        reabrirlo cuando quieras continuar con los Gozos de la Novena.
+      </p>
+      <button id="btnReopen" class="btn-reopen" type="button">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>Reabrir reproductor</span>
+      </button>
+    </section>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* =========================================================
+               CONSTANTES Y REFERENCIAS DEL DOM
+               ========================================================= */
+        const STORAGE_KEY = "novena_default_audio_v1";
+        const DEFAULT_PRIMARY_FILE = "video_1.mpeg";
+        const DEFAULT_FALLBACK_FILE = "Gozos_Audio.mp3";
+
+        const embeddedScript = document.getElementById("embedded-audio-data");
+        const audio = document.getElementById("novenaAudio");
+        const playerCard = document.getElementById("playerCard");
+        const closedScreen = document.getElementById("closedScreen");
+        const missingAudioNotice =
+          document.getElementById("missingAudioNotice");
+
+        const btnPlay = document.getElementById("btnPlay");
+        const btnPause = document.getElementById("btnPause");
+        const btnRestart = document.getElementById("btnRestart");
+        const btnMute = document.getElementById("btnMute");
+        const btnClose = document.getElementById("btnClose");
+        const btnReopen = document.getElementById("btnReopen");
+        const btnResetCounter = document.getElementById("btnResetCounter");
+        const btnSaveHtml = document.getElementById("btnSaveHtml");
+
+        const iconSoundOn = document.getElementById("iconSoundOn");
+        const iconSoundOff = document.getElementById("iconSoundOff");
+        const muteLabel = document.getElementById("muteLabel");
+
+        const progressBar = document.getElementById("progressBar");
+        const currentTimeLabel = document.getElementById("currentTimeLabel");
+        const durationLabel = document.getElementById("durationLabel");
+        const playbackStateLabel =
+          document.getElementById("playbackStateLabel");
+
+        const gozosCountEl = document.getElementById("gozosCount");
+        const audioFileInput = document.getElementById("audioFileInput");
+        const statusDot = document.getElementById("statusDot");
+        const fileStatusText = document.getElementById("fileStatusText");
+
+        /* =========================================================
+               ESTADO DE LA APLICACION
+               ========================================================= */
+        let gozosCount = 0;
+        let currentDataUri = "";
+        let currentSourceLabel = DEFAULT_PRIMARY_FILE;
+        let isAudioReady = false;
+        let isSeeking = false;
+        let isPlayingState = false;
+        let loadStage = "idle"; // 'embedded' | 'storage' | 'primary' | 'fallback' | 'user'
+
+        /* =========================================================
+               UTILIDADES DE FORMATO E INTERFAZ
+               ========================================================= */
+        function formatTime(seconds) {
+          if (!Number.isFinite(seconds) || seconds < 0) {
+            return "00:00";
+          }
+          const mins = Math.floor(seconds / 60);
+          const secs = Math.floor(seconds % 60);
+          return (
+            String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0")
+          );
+        }
+
+        function isValidAudioDataUri(value) {
+          if (typeof value !== "string") return false;
+          const trimmed = value.trim();
+          return (
+            trimmed.startsWith("data:audio/") ||
+            trimmed.startsWith("data:video/")
+          );
+        }
+
+        function updateProgressVisual(percent) {
+          const safePercent = Math.max(0, Math.min(100, percent));
+          progressBar.style.background =
+            "linear-gradient(to right, #f3c669 0%, #f3c669 " +
+            safePercent +
+            "%, rgba(251,248,241,0.16) " +
+            safePercent +
+            "%, rgba(251,248,241,0.16) 100%)";
+        }
+
+        function setFileStatus(type, message) {
+          statusDot.className = "status-dot " + type;
+          fileStatusText.textContent = message;
+        }
+
+        function showMissingNotice(visible) {
+          missingAudioNotice.classList.toggle("visible", visible);
+        }
+
+        function updatePlayingUI(playing) {
+          isPlayingState = playing;
+          document.body.classList.toggle("is-playing", playing);
+          btnPlay.classList.toggle("is-active", playing);
+          btnPause.classList.toggle(
+            "is-active",
+            !playing && audio.currentTime > 0,
+          );
+
+          if (playing) {
+            playbackStateLabel.textContent = "Reproduciendo gozo...";
+          } else if (audio.currentTime === 0) {
+            playbackStateLabel.textContent = "Listo para reproducir";
+          } else {
+            playbackStateLabel.textContent = "En pausa";
+          }
+        }
+
+        function updateMuteUI() {
+          const muted = audio.muted;
+          iconSoundOn.style.display = muted ? "none" : "block";
+          iconSoundOff.style.display = muted ? "block" : "none";
+          muteLabel.textContent = muted ? "Activar sonido" : "Silenciar";
+          btnMute.classList.toggle("is-muted", muted);
+        }
+
+        /* =========================================================
+               CARGA AUTOMATICA EN ORDEN ESTRICTO
+               1. #embedded-audio-data (Data URI)
+               2. localStorage ('novena_default_audio_v1')
+               3. 'video_1.mpeg' (y respaldo automatico 'Gozos_Audio.mp3')
+               ========================================================= */
+        function initializeAudioSource() {
+          const embeddedData = embeddedScript
+            ? embeddedScript.textContent.trim()
+            : "";
+          if (isValidAudioDataUri(embeddedData)) {
+            loadStage = "embedded";
+            currentDataUri = embeddedData;
+            currentSourceLabel = "Audio incrustado por defecto";
+            btnSaveHtml.classList.add("visible");
+            audio.src = embeddedData;
+            audio.load();
+            setFileStatus("ready", currentSourceLabel);
+            showMissingNotice(false);
+            return;
+          }
+
+          try {
+            const storedData = localStorage.getItem(STORAGE_KEY);
+            if (storedData && isValidAudioDataUri(storedData)) {
+              loadStage = "storage";
+              currentDataUri = storedData;
+              currentSourceLabel = "Audio guardado en este navegador";
+              btnSaveHtml.classList.add("visible");
+              audio.src = storedData;
+              audio.load();
+              setFileStatus("ready", currentSourceLabel);
+              showMissingNotice(false);
+              return;
+            }
+          } catch (err) {
+            /* Ignorar si localStorage no esta disponible */
+          }
+
+          loadStage = "primary";
+          currentSourceLabel = DEFAULT_PRIMARY_FILE;
+          audio.src = DEFAULT_PRIMARY_FILE;
+          audio.load();
+          setFileStatus("", "Buscando " + DEFAULT_PRIMARY_FILE + "...");
+        }
+
+        /* =========================================================
+               ACCIONES DE REPRODUCCION Y CONTROL
+               ========================================================= */
+        function playAudio() {
+          if (!isAudioReady && audio.readyState === 0) {
+            showMissingNotice(true);
+            setFileStatus(
+              "warning",
+              'Audio no encontrado. Usa "Cargar audio".',
+            );
+            playbackStateLabel.textContent = "Selecciona el archivo de audio";
+            return;
+          }
+
+          const playPromise = audio.play();
+          if (playPromise !== undefined) {
+            playPromise
+              .then(function () {
+                updatePlayingUI(true);
+              })
+              .catch(function () {
+                setFileStatus("warning", "No se pudo reproducir el archivo.");
+                updatePlayingUI(false);
+              });
+          }
+        }
+
+        function pauseAudio() {
+          audio.pause();
+          updatePlayingUI(false);
+        }
+
+        function restartAudio() {
+          const wasPlaying = !audio.paused && !audio.ended;
+          audio.currentTime = 0;
+          progressBar.value = 0;
+          currentTimeLabel.textContent = "00:00";
+          updateProgressVisual(0);
+
+          if (wasPlaying) {
+            const playPromise = audio.play();
+            if (playPromise !== undefined) {
+              playPromise
+                .then(function () {
+                  updatePlayingUI(true);
+                  playbackStateLabel.textContent = "Reiniciado desde 00:00";
+                })
+                .catch(function () {
+                  updatePlayingUI(false);
+                });
+            }
+          } else {
+            audio.pause();
+            updatePlayingUI(false);
+            playbackStateLabel.textContent = "Listo en 00:00";
+          }
+        }
+
+        function toggleMute() {
+          audio.muted = !audio.muted;
+          updateMuteUI();
+        }
+
+        function closePlayer() {
+          audio.pause();
+          audio.currentTime = 0;
+          progressBar.value = 0;
+          currentTimeLabel.textContent = "00:00";
+          updateProgressVisual(0);
+          updatePlayingUI(false);
+
+          playerCard.classList.add("hidden");
+          closedScreen.classList.add("visible");
+        }
+
+        function reopenPlayer() {
+          closedScreen.classList.remove("visible");
+          playerCard.classList.remove("hidden");
+        }
+
+        /* =========================================================
+               EXPORTAR HTML AUTOCONTENIDO CON EL AUDIO INCRUSTADO
+               ========================================================= */
+        function exportHtmlWithEmbeddedAudio() {
+          if (!isValidAudioDataUri(currentDataUri)) {
+            setFileStatus(
+              "warning",
+              "Primero carga un archivo de audio local.",
+            );
+            return;
+          }
+
+          try {
+            const docClone = document.documentElement.cloneNode(true);
+
+            // Limpiar clases y estados temporales de reproduccion
+            const bodyClone = docClone.querySelector("body");
+            if (bodyClone) {
+              bodyClone.classList.remove("is-playing");
+            }
+
+            const cardClone = docClone.querySelector("#playerCard");
+            if (cardClone) {
+              cardClone.classList.remove("hidden");
+            }
+
+            const closedClone = docClone.querySelector("#closedScreen");
+            if (closedClone) {
+              closedClone.classList.remove("visible");
+            }
+
+            const noticeClone = docClone.querySelector("#missingAudioNotice");
+            if (noticeClone) {
+              noticeClone.classList.remove("visible");
+            }
+
+            // Reiniciar contador, tiempos y controles visuales
+            const countClone = docClone.querySelector("#gozosCount");
+            if (countClone) countClone.textContent = "0";
+
+            const currentTimeClone =
+              docClone.querySelector("#currentTimeLabel");
+            if (currentTimeClone) currentTimeClone.textContent = "00:00";
+
+            const durationClone = docClone.querySelector("#durationLabel");
+            if (durationClone) durationClone.textContent = "00:00";
+
+            const stateClone = docClone.querySelector("#playbackStateLabel");
+            if (stateClone) stateClone.textContent = "Listo para reproducir";
+
+            const progressClone = docClone.querySelector("#progressBar");
+            if (progressClone) {
+              progressClone.setAttribute("value", "0");
+              progressClone.removeAttribute("style");
+            }
+
+            const audioClone = docClone.querySelector("#novenaAudio");
+            if (audioClone) {
+              audioClone.removeAttribute("src");
+            }
+
+            const playBtnClone = docClone.querySelector("#btnPlay");
+            if (playBtnClone) playBtnClone.classList.remove("is-active");
+
+            const pauseBtnClone = docClone.querySelector("#btnPause");
+            if (pauseBtnClone) pauseBtnClone.classList.remove("is-active");
+
+            const muteBtnClone = docClone.querySelector("#btnMute");
+            if (muteBtnClone) muteBtnClone.classList.remove("is-muted");
+
+            const iconOnClone = docClone.querySelector("#iconSoundOn");
+            const iconOffClone = docClone.querySelector("#iconSoundOff");
+            const muteLabelClone = docClone.querySelector("#muteLabel");
+            if (iconOnClone) iconOnClone.style.display = "block";
+            if (iconOffClone) iconOffClone.style.display = "none";
+            if (muteLabelClone) muteLabelClone.textContent = "Silenciar";
+
+            const statusDotClone = docClone.querySelector("#statusDot");
+            if (statusDotClone) statusDotClone.className = "status-dot ready";
+
+            const statusTextClone = docClone.querySelector("#fileStatusText");
+            if (statusTextClone)
+              statusTextClone.textContent = "Audio incrustado por defecto";
+
+            // Inyectar el Data URI dentro de #embedded-audio-data
+            const embeddedClone = docClone.querySelector(
+              "#embedded-audio-data",
+            );
+            if (embeddedClone) {
+              embeddedClone.textContent = currentDataUri;
+            }
+
+            const finalHtml = "<!DOCTYPE html>\n" + docClone.outerHTML;
+            const blob = new Blob([finalHtml], {
+              type: "text/html;charset=utf-8",
+            });
+            const downloadUrl = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = downloadUrl;
+            link.download = "novena_gozos_completo.html";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setTimeout(function () {
+              URL.revokeObjectURL(downloadUrl);
+            }, 1500);
+
+            setFileStatus("ready", "Descargado: novena_gozos_completo.html");
+          } catch (err) {
+            setFileStatus("warning", "No se pudo generar el archivo HTML.");
+          }
+        }
+
+        /* =========================================================
+               EVENTOS DEL ELEMENTO <AUDIO>
+               ========================================================= */
+        audio.addEventListener("loadedmetadata", function () {
+          isAudioReady = true;
+          showMissingNotice(false);
+          durationLabel.textContent = formatTime(audio.duration);
+          progressBar.max = Number.isFinite(audio.duration)
+            ? audio.duration
+            : 100;
+          setFileStatus("ready", "Audio listo: " + currentSourceLabel);
+        });
+
+        audio.addEventListener("canplay", function () {
+          isAudioReady = true;
+          showMissingNotice(false);
+          setFileStatus("ready", "Audio listo: " + currentSourceLabel);
+        });
+
+        audio.addEventListener("error", function () {
+          if (loadStage === "primary") {
+            loadStage = "fallback";
+            currentSourceLabel = DEFAULT_FALLBACK_FILE;
+            audio.src = DEFAULT_FALLBACK_FILE;
+            audio.load();
+            setFileStatus(
+              "",
+              "Intentando respaldo " + DEFAULT_FALLBACK_FILE + "...",
+            );
+            return;
+          }
+
+          isAudioReady = false;
+          durationLabel.textContent = "00:00";
+          updatePlayingUI(false);
+          showMissingNotice(true);
+          setFileStatus("warning", "No se encontro " + DEFAULT_PRIMARY_FILE);
+        });
+
+        audio.addEventListener("timeupdate", function () {
+          if (isSeeking) return;
+          const current = audio.currentTime || 0;
+          const total = audio.duration || 0;
+          currentTimeLabel.textContent = formatTime(current);
+          if (total > 0) {
+            progressBar.value = current;
+            updateProgressVisual((current / total) * 100);
+          }
+        });
+
+        /* Al terminar el gozo: pausar, volver a 00:00, sumar contador y lanzar rafaga dorada */
+        audio.addEventListener("ended", function () {
+          audio.pause();
+          audio.currentTime = 0;
+          progressBar.value = 0;
+          currentTimeLabel.textContent = "00:00";
+          updateProgressVisual(0);
+
+          gozosCount += 1;
+          gozosCountEl.textContent = String(gozosCount);
+          updatePlayingUI(false);
+          playbackStateLabel.textContent =
+            "Gozo completado. Listo para el siguiente";
+          triggerGoldenBurst();
+        });
+
+        /* =========================================================
+               EVENTOS DE INTERFAZ Y ATAJOS DE TECLADO
+               ========================================================= */
+        btnPlay.addEventListener("click", playAudio);
+        btnPause.addEventListener("click", pauseAudio);
+        btnRestart.addEventListener("click", restartAudio);
+        btnMute.addEventListener("click", toggleMute);
+        btnClose.addEventListener("click", closePlayer);
+        btnReopen.addEventListener("click", reopenPlayer);
+        btnSaveHtml.addEventListener("click", exportHtmlWithEmbeddedAudio);
+
+        btnResetCounter.addEventListener("click", function () {
+          gozosCount = 0;
+          gozosCountEl.textContent = "0";
+        });
+
+        progressBar.addEventListener("input", function () {
+          isSeeking = true;
+          const targetTime = parseFloat(progressBar.value) || 0;
+          const total = audio.duration || 0;
+          currentTimeLabel.textContent = formatTime(targetTime);
+          if (total > 0) {
+            updateProgressVisual((targetTime / total) * 100);
+          }
+        });
+
+        progressBar.addEventListener("change", function () {
+          const targetTime = parseFloat(progressBar.value) || 0;
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            audio.currentTime = Math.min(targetTime, audio.duration);
+          }
+          isSeeking = false;
+        });
+
+        /* Carga de archivo local con FileReader -> Data URI + localStorage + boton Guardar HTML */
+        audioFileInput.addEventListener("change", function (event) {
+          const file = event.target.files && event.target.files[0];
+          if (!file) return;
+
+          setFileStatus("", "Procesando " + file.name + "...");
+          const reader = new FileReader();
+
+          reader.onload = function (loadEvent) {
+            const dataUri =
+              loadEvent.target && typeof loadEvent.target.result === "string"
+                ? loadEvent.target.result
+                : "";
+
+            if (!dataUri) {
+              setFileStatus(
+                "warning",
+                "No se pudo leer el archivo seleccionado.",
+              );
+              return;
+            }
+
+            loadStage = "user";
+            currentDataUri = dataUri;
+            currentSourceLabel = file.name;
+
+            audio.pause();
+            audio.src = dataUri;
+            audio.load();
+
+            progressBar.value = 0;
+            currentTimeLabel.textContent = "00:00";
+            updateProgressVisual(0);
+            updatePlayingUI(false);
+            showMissingNotice(false);
+            btnSaveHtml.classList.add("visible");
+
+            let savedInStorage = false;
+            try {
+              localStorage.setItem(STORAGE_KEY, dataUri);
+              savedInStorage = true;
+            } catch (err) {
+              savedInStorage = false;
+            }
+
+            if (savedInStorage) {
+              setFileStatus("ready", "Guardado por defecto: " + file.name);
+            } else {
+              setFileStatus(
+                "ready",
+                "Cargado: " + file.name + " (usa Guardar HTML)",
+              );
+            }
+          };
+
+          reader.onerror = function () {
+            setFileStatus("warning", "Error al leer el archivo de audio.");
+          };
+
+          reader.readAsDataURL(file);
+          event.target.value = "";
+        });
+
+        /* Atajos: Espacio = Play/Pausa, R = Inicio, M = Silenciar, Esc = Cerrar */
+        document.addEventListener("keydown", function (event) {
+          if (closedScreen.classList.contains("visible")) {
+            if (event.key === "Escape") {
+              reopenPlayer();
+            }
+            return;
+          }
+
+          const tag =
+            event.target && event.target.tagName
+              ? event.target.tagName.toLowerCase()
+              : "";
+          if (tag === "input" && event.target.type !== "range") return;
+
+          if (event.code === "Space") {
+            event.preventDefault();
+            if (audio.paused) {
+              playAudio();
+            } else {
+              pauseAudio();
+            }
+          } else if (event.key === "r" || event.key === "R") {
+            event.preventDefault();
+            restartAudio();
+          } else if (event.key === "m" || event.key === "M") {
+            event.preventDefault();
+            toggleMute();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            closePlayer();
+          }
+        });
+
+        /* =========================================================
+               CANVAS LIGERO: NIEVE, DESTELLOS DORADOS Y RAFAGA FESTIVA
+               ========================================================= */
+        const canvas = document.getElementById("snowCanvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+        let burstParticles = [];
+        let width = 0;
+        let height = 0;
+
+        function resizeCanvas() {
+          width = window.innerWidth;
+          height = window.innerHeight;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          initParticles();
+        }
+
+        function createParticle(randomY) {
+          const isGold = Math.random() < 0.24;
+          return {
+            x: Math.random() * width,
+            y: randomY ? Math.random() * height : -12,
+            radius: isGold ? Math.random() * 2 + 1 : Math.random() * 2.5 + 0.9,
+            speedY: isGold
+              ? Math.random() * 0.45 + 0.2
+              : Math.random() * 0.8 + 0.32,
+            driftAmp: Math.random() * 0.65 + 0.2,
+            driftPhase: Math.random() * Math.PI * 2,
+            driftSpeed: Math.random() * 0.015 + 0.008,
+            baseAlpha: isGold
+              ? Math.random() * 0.42 + 0.28
+              : Math.random() * 0.52 + 0.2,
+            isGold: isGold,
+          };
+        }
+
+        function initParticles() {
+          const count = Math.min(
+            68,
+            Math.max(30, Math.floor((width * height) / 23000)),
+          );
+          particles = [];
+          for (let i = 0; i < count; i++) {
+            particles.push(createParticle(true));
+          }
+        }
+
+        /* Pequena rafaga dorada festiva al terminar cada gozo */
+        function triggerGoldenBurst() {
+          const originX = width * 0.5;
+          const originY = height * 0.36;
+          for (let i = 0; i < 28; i++) {
+            const angle = (Math.PI * 2 * i) / 28 + Math.random() * 0.25;
+            const speed = Math.random() * 3.4 + 1.4;
+            burstParticles.push({
+              x: originX,
+              y: originY,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 0.8,
+              radius: Math.random() * 2.4 + 1.2,
+              alpha: 1,
+              decay: Math.random() * 0.016 + 0.014,
+            });
+          }
+        }
+
+        function animateSnow() {
+          ctx.clearRect(0, 0, width, height);
+          const rhythmBoost = isPlayingState ? 1.45 : 1;
+
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.driftPhase += p.driftSpeed * rhythmBoost;
+            p.y += p.speedY * (isPlayingState ? 1.25 : 1);
+            p.x += Math.sin(p.driftPhase) * p.driftAmp;
+
+            if (p.y > height + 12) {
+              particles[i] = createParticle(false);
+              continue;
+            }
+            if (p.x > width + 12) p.x = -12;
+            if (p.x < -12) p.x = width + 12;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+
+            if (p.isGold) {
+              const twinkle = 0.5 + 0.5 * Math.sin(p.driftPhase * 3);
+              const alpha = isPlayingState
+                ? Math.min(1, p.baseAlpha + 0.35 * twinkle + 0.22)
+                : p.baseAlpha * (0.65 + 0.35 * twinkle);
+              ctx.fillStyle = "rgba(243, 198, 105, " + alpha.toFixed(3) + ")";
+              if (isPlayingState) {
+                ctx.shadowColor = "rgba(243, 198, 105, 0.88)";
+                ctx.shadowBlur = 8;
+              } else {
+                ctx.shadowBlur = 0;
+              }
+            } else {
+              ctx.shadowBlur = 0;
+              ctx.fillStyle =
+                "rgba(251, 248, 241, " + p.baseAlpha.toFixed(3) + ")";
+            }
+
+            ctx.fill();
+          }
+
+          // Renderizar rafaga dorada festiva si esta activa
+          for (let j = burstParticles.length - 1; j >= 0; j--) {
+            const b = burstParticles[j];
+            b.x += b.vx;
+            b.y += b.vy;
+            b.vy += 0.045;
+            b.alpha -= b.decay;
+
+            if (b.alpha <= 0) {
+              burstParticles.splice(j, 1);
+              continue;
+            }
+
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+            ctx.shadowColor = "rgba(243, 198, 105, 0.9)";
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = "rgba(243, 198, 105, " + b.alpha.toFixed(3) + ")";
+            ctx.fill();
+          }
+
+          ctx.shadowBlur = 0;
+          window.requestAnimationFrame(animateSnow);
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        window.addEventListener("load", function () {
+          updateProgressVisual(0);
+          updateMuteUI();
+          initializeAudioSource();
+          resizeCanvas();
+          animateSnow();
+        });
+      })();
+    </script>
+  </body>
+</html>
